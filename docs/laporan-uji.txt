@@ -1,0 +1,134 @@
+LAPORAN UJI - pengajuan-beasiswa v1.0.0
+Tanggal   : 2026-12-01 06:43 UTC
+Lingkungan: Node v22.23.4, npm 10.9.9, Linux 6.18.44-fc-v1045
+Perintah: npm run lint, npx jest --ci --coverage --verbose, npm run package. Verifikasi tambahan dari salinan bersih (npm ci) juga lulus: 40/40 test.
+
+================ 1. npm run lint ================
+
+> pengajuan-beasiswa@1.0.0 lint
+> eslint . && npm run format:check
+
+
+> pengajuan-beasiswa@1.0.0 format:check
+> prettier --check "src/**/*.js" "configs/**/*.js" "scripts/**/*.js" jest.config.js
+
+Checking formatting...
+All matched files use Prettier code style!
+[exit code: 0]
+
+================ 2. npm test (jest --verbose) ================
+PASS src/test/api.test.js
+  POST /api/v1/pengajuan
+    ✓ 201: membuat pengajuan dan mengembalikan data berstatus BARU (29 ms)
+    ✓ 400: input tidak valid, dengan daftar field yang salah (5 ms)
+    ✓ 400: body bukan JSON yang valid (4 ms)
+    ✓ 422: PRESTASI dengan ipk di bawah 3.00 (8 ms)
+    ✓ 409: pengajuan kedua dari NIM yang sama (5 ms)
+    ✓ log request mencatat path lengkap tanpa query string (4 ms)
+    ✓ 404: endpoint yang tidak ada (2 ms)
+    ✓ log request tidak memuat email maupun penghasilan (NFR-02) (6 ms)
+
+PASS src/test/repository.test.js
+  kontrak PengajuanRepository: SQLite (in-memory db)
+    ✓ menyimpan dan menemukan pengajuan aktif berdasarkan nim + periode (6 ms)
+    ✓ menolak dua pengajuan aktif untuk nim dan periode yang sama (10 ms)
+    ✓ tidak menganggap pengajuan DITOLAK sebagai aktif (1 ms)
+  kontrak PengajuanRepository: InMemory
+    ✓ menyimpan dan menemukan pengajuan aktif berdasarkan nim + periode (1 ms)
+    ✓ menolak dua pengajuan aktif untuk nim dan periode yang sama (1 ms)
+    ✓ tidak menganggap pengajuan DITOLAK sebagai aktif
+  repositoryFactory & migrasi
+    ✓ memilih implementasi sesuai DB_DRIVER (2 ms)
+    ✓ menjalankan migrasi sekali saja walau dipanggil berulang (1 ms)
+
+PASS src/test/pengajuanService.test.js
+  PengajuanService.create (FR-01)
+    data valid
+      ✓ menyimpan pengajuan dengan id, status BARU, dan waktu dibuat (1 ms)
+      ✓ merapikan nama dan email (trim, huruf kecil) (4 ms)
+    input tidak valid (400)
+      ✓ menolak semua field kosong dan melaporkan tiap field yang wajib (1 ms)
+      ✓ menolak email tanpa @ (6 ms)
+      ✓ menolak ipk di atas 4.00
+      ✓ menolak ipk negatif
+      ✓ menolak semester 0
+      ✓ menolak semester 15
+      ✓ menolak jenis beasiswa tidak dikenal (1 ms)
+      ✓ menolak penghasilan negatif
+      ✓ menolak nim bukan angka (1 ms)
+      ✓ tidak menyertakan nilai input di detail error (menjaga data sensitif)
+    aturan bisnis dan kasus batas (422)
+      ✓ menolak PRESTASI dengan ipk 2.99 (1 ms)
+      ✓ menerima PRESTASI dengan ipk tepat 3.00 (batas bawah)
+      ✓ menerima KURANG_MAMPU walaupun ipk di bawah 3.00
+      ✓ menerima nilai batas ipk 0.00 dan 4.00, semester 1 dan 14
+    duplikat pengajuan (409)
+      ✓ menolak NIM yang sudah punya pengajuan BARU pada periode yang sama (1 ms)
+      ✓ menolak NIM yang sudah punya pengajuan DISETUJUI
+      ✓ mengizinkan pengajuan baru bila pengajuan sebelumnya DITOLAK (1 ms)
+      ✓ mengizinkan NIM yang sama pada periode berbeda (1 ms)
+    logging (NFR-02)
+      ✓ tidak menulis email, penghasilan, nim, atau nama ke log
+
+PASS src/test/logger.test.js
+  logger
+    ✓ menulis satu baris JSON dengan level dan pesan
+    ✓ mengabaikan level di bawah ambang (1 ms)
+    ✓ menyamarkan field sensitif, termasuk yang bersarang
+
+---------------------------------|---------|----------|---------|---------|-------------------
+File                             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------------------------|---------|----------|---------|---------|-------------------
+All files                        |   89.61 |    81.02 |   88.23 |   90.04 |                   
+ main                            |     100 |      100 |     100 |     100 |                   
+  app.js                         |     100 |      100 |     100 |     100 |                   
+ main/controllers                |     100 |      100 |     100 |     100 |                   
+  pengajuanController.js         |     100 |      100 |     100 |     100 |                   
+ main/db                         |   71.42 |    57.14 |     100 |   70.37 |                   
+  migrate.js                     |   71.42 |    57.14 |     100 |   70.37 | 42-49             
+ main/middleware                 |   85.18 |       65 |     100 |   85.18 |                   
+  errorHandler.js                |      75 |    61.11 |     100 |      75 | 21,28-33,35       
+  requestContext.js              |     100 |      100 |     100 |     100 |                   
+ main/repositories               |   92.15 |     91.3 |   78.57 |      92 |                   
+  inMemoryPengajuanRepository.js |     100 |      100 |     100 |     100 |                   
+  pengajuanRepository.js         |   33.33 |      100 |       0 |   33.33 | 8-14              
+  repositoryFactory.js           |   94.11 |    83.33 |     100 |   93.75 | 16                
+  sqlitePengajuanRepository.js   |   94.44 |     87.5 |     100 |   94.44 | 67                
+ main/routes                     |    92.3 |      100 |   66.66 |     100 |                   
+  index.js                       |    87.5 |      100 |      50 |     100 |                   
+  pengajuanRoutes.js             |     100 |      100 |     100 |     100 |                   
+ main/services                   |     100 |      100 |     100 |     100 |                   
+  pengajuanService.js            |     100 |      100 |     100 |     100 |                   
+ main/utils                      |      90 |    81.81 |   88.88 |   90.62 |                   
+  errors.js                      |     100 |    16.66 |     100 |     100 | 5,21-27           
+  logger.js                      |      85 |    68.75 |   77.77 |   88.88 | 30,38             
+  validators.js                  |      90 |    92.72 |     100 |   88.88 | 16,29,39,46       
+---------------------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 89.61% ( 207/231 )
+Branches     : 81.02% ( 111/137 )
+Functions    : 88.23% ( 45/51 )
+Lines        : 90.04% ( 199/221 )
+================================================================================
+Test Suites: 4 passed, 4 total
+Tests:       40 passed, 40 total
+Snapshots:   0 total
+Time:        0.493 s, estimated 1 s
+Ran all test suites.
+[exit code: 0]
+
+================ 3. npm run package ================
+
+> pengajuan-beasiswa@1.0.0 package
+> npm run build && npm pack --pack-destination dist
+
+
+> pengajuan-beasiswa@1.0.0 build
+> node scripts/build.js
+
+Build selesai: pengajuan-beasiswa@1.0.0 -> dist/
+pengajuan-beasiswa-1.0.0.tgz
+[exit code: 0]
+
+Catatan: file ini dibuat dari hasil eksekusi nyata, bukan ditulis tangan.
