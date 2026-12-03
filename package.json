@@ -1,0 +1,49 @@
+{
+  "name": "pengajuan-beasiswa",
+  "version": "1.0.0",
+  "description": "Backend modul Pengajuan Beasiswa (FR-01) - Tugas RPL Pertemuan 14",
+  "main": "src/main/server.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hiijuneee13/pengajuan-beasiswa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hiijuneee13/pengajuan-beasiswa/issues"
+  },
+  "homepage": "https://github.com/hiijuneee13/pengajuan-beasiswa#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/main/server.js",
+    "dev": "node --watch src/main/server.js",
+    "migrate": "node src/main/db/migrate.js",
+    "seed": "node src/main/db/seed.js",
+    "lint": "eslint . && npm run format:check",
+    "format": "prettier --write \"src/**/*.js\" \"configs/**/*.js\" \"scripts/**/*.js\" jest.config.js",
+    "format:check": "prettier --check \"src/**/*.js\" \"configs/**/*.js\" \"scripts/**/*.js\" jest.config.js",
+    "pretest": "node -e \"require('fs').mkdirSync('reports',{recursive:true})\"",
+    "test": "jest --ci --coverage --json --outputFile=reports/test-report.json",
+    "build": "node scripts/build.js",
+    "package": "npm run build && npm pack --pack-destination dist"
+  },
+  "files": [
+    "src/main",
+    "configs",
+    ".env.example"
+  ],
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.3.3",
+    "supertest": "^7.0.0"
+  }
+}
